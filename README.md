@@ -16,7 +16,8 @@ Live site: https://meauxcodes.github.io/applied-ml-project/
 - `dectrees.html` - Decision Trees (low-oxygen nights)
 - `regression.html` - Linear regression (hrv_ratio) and logistic regression (low-recovery nights)
 - `adaboost.html` - AdaBoost (low-oxygen nights)
-- `gradientboosting.html`, `xgboost.html` - Module 5 (placeholders)
+- `gradientboosting.html` - Gradient Boosting (low-oxygen nights)
+- `xgboost.html` - XGBoost (low-oxygen nights) and model comparison
 - `conclusions.html` - Conclusions
 - `about.html` - About
 - `style.css` - shared styling
@@ -26,7 +27,7 @@ Live site: https://meauxcodes.github.io/applied-ml-project/
 - `data/raw` - de-identified joined cohort data and the single-participant Garmin data
 - `data/clean` - cleaned datasets and the data dictionary, with one subfolder per method (`clustering`, `pca`, `naivebayes`, `decisiontree`, `regression`) holding that method's labeled, training and testing files
 - `scripts` - the data pipeline (stacking, respiration, pulse-ox, joining, de-identification, cleaning, labeling) and the personal Garmin pull and visualization code
-- `scripts/notebooks` - analysis notebooks (EDA, labels, clustering, PCA, Naive Bayes, Decision Trees, Regression)
+- `scripts/notebooks` - analysis notebooks (EDA, labels, clustering, PCA, Naive Bayes, Decision Trees, Regression, AdaBoost, Gradient Boosting, XGBoost, model comparison)
 - `scripts/pulse_ox` - nightly blood oxygen values and pulse-ox notebooks
 - `images` - figures used on the site, with one subfolder per page
 
@@ -48,7 +49,7 @@ The raw LabFront export and the joined table with real participant IDs are store
 
 ## Status
 
-Modules 1 to 3 are complete (Introduction, Data Prep / EDA, Clustering, PCA, Naive Bayes, Decision Trees). Module 4 (Regression, AdaBoost) is in progress on the `module4` branch. Gradient Boosting and XGBoost are placeholders until Module 5. The graded Module 2 version of the site is preserved at the `module2-graded` tag.
+All five modules are complete: Introduction and Q&A, Data Prep / EDA, Clustering, PCA, Naive Bayes, Decision Trees, Regression, AdaBoost, Gradient Boosting, XGBoost, and Conclusions. The submitted final version is preserved at the `module5-submitted` tag, and the graded Module 2 version at the `module2-graded` tag.
 
 ## Hosting
 

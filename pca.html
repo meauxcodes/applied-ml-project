@@ -108,7 +108,7 @@
     <p>The challenges of having 22 columns in this dataset are that only two or three dimensions can be drawn on a screen, redundant and noisy columns add to every distance calculation, and as more columns are added to the data matrix, the distances between points and their meaning become less informative. It is harder to make sense of the data. This follows the concept of the curse of dimensionality.</p>
     <figure class="figure">
       <img src="images/pca/scree_plot.png" alt="Scree plot showing the share of variance for each of the 22 principal components with a cumulative line" style="width:100%; max-width:560px; display:block; margin:0 auto; border-radius:4px;">
-      <figcaption>Scree plot: the share of variance carried by each principal component (bars) and the running total (line).</figcaption>
+      <figcaption>Scree plot: the share of variance carried by each principal component (bars) and the running total (line). Only a handful of components explain most of the differences from person to person and night to night.</figcaption>
     </figure>
     <figure class="figure">
       <img src="images/pca/pc1_loadings.png" alt="Bar chart of PC1 loadings for every feature, sorted by magnitude" style="width:100%; max-width:640px; display:block; margin:0 auto; border-radius:4px;">
@@ -121,12 +121,12 @@
     <p>Using the same primary dataset as during clustering, the data was read in and scaled using StandardScaler. The identifier columns (participant, date, cohort) were left out, so only numeric columns were used. Unlike clustering, however, all 22 numeric columns were kept and analyzed, due to the primary purpose of PCA. K-means is distance based and therefore every feature gets a say in the sum of squared distance. Correlated pairs get counted twice. However, in PCA, the algorithm looks to find shared variation among columns and consolidates correlated features onto the same component. A sample of the standardized table is shown below, and the full table is linked.</p>
     <figure class="figure">
       <img src="images/pca/pca_scaled_sample.png" alt="Sample of the standardized 22-column table used for PCA (first 11 columns shown)" style="width:100%; display:block; border-radius:4px;">
-      <figcaption>Sample of the standardized data used for PCA (first 11 of the 22 columns).</figcaption>
+      <figcaption>Sample of the standardized data used for PCA (first 11 of the 22 columns). Most values in the scaled data fall between −3 and 3 and are centered around zero, so a value of 2 means that data point is two standard deviations above the average.</figcaption>
     </figure>
     <div class="linkrow">
-      <a href="data/raw/cohort_joined.csv">Raw (joined) cohort data — link</a>
-      <a href="data/clean/cohort_cleaned.csv">Cleaned cohort data — link</a>
-      <a href="data/clean/pca/pca_scaled_data.csv">Standardized PCA data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/raw/cohort_joined.csv">Raw (joined) cohort data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/dataset_without_spo2_cleaned.csv">Cleaned cohort data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/pca/pca_scaled_data.csv">Standardized PCA data — link</a>
     </div>
   </div>
 
@@ -134,7 +134,7 @@
     <span class="tag">Code</span>
     <p>PCA was carried out in Python, using pandas and NumPy for the data and the linear algebra check, scikit-learn for standardization and PCA, and Matplotlib for the plots.</p>
     <div class="linkrow">
-      <a href="scripts/cohort_pca.ipynb">PCA code (notebook) — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/notebooks/cohort_pca.ipynb">PCA code (notebook) — link</a>
       <a href="https://github.com/meauxcodes/applied-ml-project" target="_blank">Full project repository — link</a>
     </div>
   </div>
@@ -171,7 +171,7 @@
     </div>
     <figure class="figure">
       <img src="images/pca/pc1_loadings.png" alt="Bar chart of PC1 loadings for every feature, sorted by magnitude" style="width:100%; max-width:640px; display:block; margin:0 auto; border-radius:4px;">
-      <figcaption>PC1 loadings, sorted by magnitude.</figcaption>
+      <figcaption>The loadings of PC1, sorted by magnitude. Each bar is the weight a feature carries in the component.</figcaption>
     </figure>
     <p><strong>PC2 (13.5%): daytime activity versus sleep length and breathing rate.</strong> Steps, maximum heart rate, active kilocalories, vigorous and moderate intensity time, and maximum stress load positive. Mean and maximum breathing rate, total sleep duration, and REM sleep load negative, with duration and REM right at the cutoff.</p>
     <div style="overflow-x:auto; margin:1em 0;">
@@ -194,7 +194,7 @@
     </div>
     <figure class="figure">
       <img src="images/pca/pc2_loadings.png" alt="Bar chart of PC2 loadings for every feature, sorted by magnitude" style="width:100%; max-width:640px; display:block; margin:0 auto; border-radius:4px;">
-      <figcaption>PC2 loadings, sorted by magnitude.</figcaption>
+      <figcaption>PC2 loadings, sorted by magnitude. PC2 compares active days against nights with longer sleep and more REM.</figcaption>
     </figure>
     <p><strong>PC3 (10.8%): sleep duration, sleep stages, and activity.</strong> Total sleep duration, light sleep, REM sleep, and the overall sleep score carry the largest loadings, with maximum heart rate and vigorous intensity time only just past the cutoff. Deep sleep and awake time barely load, which is why this component is better described by the amount of sleep and its light and REM stages than by its quality.</p>
     <div style="overflow-x:auto; margin:1em 0;">
@@ -217,7 +217,7 @@
     </div>
     <figure class="figure">
       <img src="images/pca/pc3_loadings.png" alt="Bar chart of PC3 loadings for every feature, sorted by magnitude" style="width:100%; max-width:640px; display:block; margin:0 auto; border-radius:4px;">
-      <figcaption>PC3 loadings, sorted by magnitude.</figcaption>
+      <figcaption>PC3 loadings, sorted by magnitude. PC3 shows a situation with a high max heart rate and a large amount of vigorous intensity, followed by a high overall sleep score and a long sleep duration.</figcaption>
     </figure>
   </div>
 
@@ -232,7 +232,7 @@
 
 <footer>
   Applied Machine Learning &mdash; Semester Project &nbsp;/&nbsp; Built and maintained across Modules 1&ndash;5<br>
-  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality.</span>
+  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality, and with editing the write-ups for grammar and clarity. All analysis and concepts written about were completed by Samuel Meaux.</span>
 </footer>
 
 <script>

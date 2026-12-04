@@ -54,50 +54,84 @@
 <main class="shell">
 
 <div class="prose">
-  <div class="tk">
-  <span class="tk-label">To fill in — Module 5</span>
-  <ul>
-<li>This tab is not covered until Module 5. Leave as a stub until then.</li>
-  </ul>
-</div>
 
   <div class="method-section">
     <span class="tag">Overview</span>
-    <p>Short, non-technical-adjacent explanation of Gradient Boosting: how it works conceptually, and what it will be used for with respect to the topic and data.</p>
+    <p>Gradient boosting starts with a baseline prediction and then looks at the errors made in that first prediction. It takes the difference between the true values and the predictions, and then solves for those errors instead of the original target. It does no reweighting; instead, it simply moves the goalpost. Over time, depending on the learning rate, it adds more trees until it is predicting a sum of previous error corrections that reaches the correct result.</p>
+    <p>For example, if the true value is 1 but the model predicts 0.3, actual minus predicted gives a residual of 0.7, which pushes the prediction up, so the next tree tries to predict 0.7. With the learning rate, only a fraction of each correction is added. A learning rate of 0.1 times 0.7 moves 0.3 to 0.37. These small steps make sure that no single tree's noise or error dominates the model.</p>
+    <p>When a tree's prediction is off target, the actual value minus the prediction gives the residual. To close that gap, the next tree aims for the residual. For squared-error loss, the residual is the negative gradient of the loss, so each new tree is a step toward smaller error.</p>
+    <p>In terms of overfitting, if there are too many trees, the validation error drops, levels off, and then starts climbing back up, which is why it is important to select the right learning rate and number of trees. In this project, gradient boosting was used to predict low-oxygen nights from the same nightly Garmin wearable data used in the decision tree and AdaBoost models.</p>
     <figure class="figure">
-  <div class="ph">[ image placeholder ]</div>
-  <figcaption>Diagram or illustration supporting the Gradient Boosting overview.</figcaption>
-</figure>
+      <img src="images/gradientboosting/sphx_glr_plot_gradient_boosting_regression_001.png" alt="Training and test set deviance over boosting iterations" style="width:100%; max-width:640px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>This figure shows how the error drops as more trees are added. As more trees are added, the model becomes more accurate on the training data because it is memorizing that data, but the error on the test set only improves to a point and then levels off. <span style="opacity:.75">Source: scikit-learn developers, &quot;Gradient Boosting regression,&quot; <a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_gradient_boosting_regression.html" target="_blank">scikit-learn documentation</a> (BSD-3-Clause).</span></figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="images/gradientboosting/sphx_glr_plot_gradient_boosting_regularization_001.png" alt="Test set deviance over boosting iterations for different learning rate and subsampling settings" style="width:100%; max-width:640px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>This figure shows how different combinations of parameters affect test error as the number of trees increases. Models that used a learning rate of 0.2 performed best as more trees were added. <span style="opacity:.75">Source: scikit-learn developers, &quot;Gradient Boosting regularization,&quot; <a href="https://scikit-learn.org/stable/auto_examples/ensemble/plot_gradient_boosting_regularization.html" target="_blank">scikit-learn documentation</a> (BSD-3-Clause).</span></figcaption>
+    </figure>
   </div>
 
   <div class="method-section">
     <span class="tag">Data</span>
-    <p>Small image of the prepared dataset(s) used specifically for Gradient Boosting, plus links to both the raw and cleaned data.</p>
-    <div class="linkrow">
-      <a href="#">Raw data — link</a>
-      <a href="#">Cleaned data — link</a>
-    </div>
+    <p>Because gradient boosting is built from decision trees and predicts the same target (low-oxygen nights), the same dataset and participant split from the Decision Trees page were used: 8,729 nights from 47 participants. Just like on the Decision Trees page, a night is labeled low oxygen when its SpO2 falls one standard deviation or more below the group average (z ≤ −1). The training set contains 7,029 nights from 35 people (15.7% low oxygen). The testing set contains 1,700 nights from 12 people (12.5% low oxygen). No person appears in both sets, because every person has a unique signature in their individual metrics. By having a person's nights in both, the model could get insight into the test's answer key. Using StratifiedGroupKFold, the participants were separated into groupings close to an 80/20 split. The gradient boosting model used 21 features, all coming from the nightly Garmin data. BMR, or basal metabolic rate, was removed from the dataset because it is unique to an individual and rarely changes. The 21 features fall into six groups: sleep, breathing rate, HRV, heart rate, stress, and activity.</p>
     <figure class="figure">
-  <div class="ph">[ image placeholder ]</div>
-  <figcaption>Prepared data sample used for Gradient Boosting.</figcaption>
-</figure>
+      <img src="images/dectrees/dt_labeled_data.png" alt="Sample rows of the labeled dataset with the low_oxygen label column" style="width:100%; display:block; border-radius:4px;">
+      <figcaption>This is a sample of the labeled data which has been transposed for visibility purposes and limited to the first eight observations, all from participant P2. The "low_oxygen" field at the bottom is the label for this dataset that the model aims to learn how to predict. Durations are in milliseconds.</figcaption>
+    </figure>
+    <div class="figure-grid">
+    <figure class="figure">
+      <img src="images/dectrees/dt_training_data.png" alt="Sample rows of the training set" style="width:100%; display:block; border-radius:4px;">
+      <figcaption>This is a sample of the training data, which has been transposed for visibility purposes and limited to the first eight observations. This data subset contains 7,029 observations across 35 people. The identifiers and BMR were removed, leaving 21 features plus "low_oxygen."</figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="images/dectrees/dt_testing_data.png" alt="Sample rows of the testing set" style="width:100%; display:block; border-radius:4px;">
+      <figcaption>This is a sample of the testing data, which has been transposed for visibility purposes and limited to the first eight observations. This data subset contains 1,700 observations across 12 people with 21 features plus "low_oxygen." None of these 12 people appear in the training set.</figcaption>
+    </figure>
+    </div>
+    <p>One-hot encoding was not necessary because each feature that the model used was already a numeric value. In preprocessing, all of the text-based columns, like &quot;cohort,&quot; were removed.</p>
+    <figure class="figure">
+      <img src="images/adaboost/adaboost_dtypes.png" alt="Data types of every feature in the training set, all float64 or int64" style="width:100%; max-width:480px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>Here it can be seen that every feature in the dataset is either a float64 or an int64. This means there are no categorical columns, and therefore one-hot encoding is not necessary.</figcaption>
+    </figure>
+    <div class="linkrow">
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/raw/cohort_joined.csv" target="_blank">Raw (joined) cohort data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/dataset_with_spo2_cleaned.csv" target="_blank">Cleaned blood oxygen data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/decisiontree/dt_labeled.csv" target="_blank">Labeled data (dt_labeled.csv) — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/decisiontree/dt_train.csv" target="_blank">Training set (dt_train.csv) — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/decisiontree/dt_test.csv" target="_blank">Testing set (dt_test.csv) — link</a>
+    </div>
   </div>
 
   <div class="method-section">
     <span class="tag">Code</span>
-    <p>Language and core packages used — link to the code itself. Do not paste code directly onto the page.</p>
+    <p>The code for this section was written in Python using pandas, NumPy, matplotlib, and scikit-learn (sklearn). Pandas and NumPy were used primarily for dataframe management, matplotlib was used for plotting figures, and sklearn was used for the participant-level train/test split, tuning with GridSearchCV, the gradient boosting classifier, balanced sample weights, and metric reporting.</p>
     <div class="linkrow">
-      <a href="#">Gradient Boosting code — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/notebooks/gradient_boosting.ipynb" target="_blank">Gradient Boosting code (gradient_boosting.ipynb) — link</a>
     </div>
   </div>
 
   <div class="method-section">
     <span class="tag">Results</span>
-    <p>Discussion, description, and visualization of results, parameter choices, and what the results mean with respect to the topic.</p>
+    <p>Similar to AdaBoost, GridSearchCV was used for gradient boosting across 5 different learning rates and 5 different tree counts (number of iterations). For all of them, max depth was fixed at 2. Of all of these runs, the best outcome was 100 trees with a learning rate of 0.01. That model produced a validation balanced accuracy of 0.627. Interestingly, pairs of models whose learning rate multiplied by their number of trees gave the same value scored almost the same. The people in the training data were split into 5 groups. Each group took a turn being held out and tested on, and each turn is referred to as a fold. The first fold, fold 0, scored about 0.8, while the rest scored only 0.55 to 0.62.</p>
+    <p>In the validation curve, the line for a learning rate of 0.01 bottoms out around 100 trees or slightly before. It is only one fold, so the jumps visible in the graph are likely noise.</p>
     <figure class="figure">
-  <div class="ph">[ image placeholder ]</div>
-  <figcaption>Primary results visualization for Gradient Boosting.</figcaption>
-</figure>
+      <img src="images/gradientboosting/validation_error_by_learning_rate.png" alt="Validation error as trees are added, one line per learning rate" style="width:100%; max-width:640px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>When comparing all of the learning rates side by side, it is clear that a learning rate of 0.5 is very bumpy and has a very high error rate, settling just below 0.45. Slightly better than 0.5 was a learning rate of 0.1, which started high in error, dropped significantly, and then climbed steadily from about 25 trees all the way to 400 trees, settling at a final error just under 0.4. On the flip side, both the 0.01 and 0.005 learning rates declined over time with occasional sharp drops. The 0.01 rate settled around 100 trees, made very fine adjustments after that point, and then climbed slightly past 300 trees. The 0.005 rate only settled after 200 trees, but then stayed fairly flat, somewhere between 0.21 and 0.22. A learning rate of 1 was left off this chart because it makes very large corrections, practically overcorrections, that consistently overshoot the target one way or the other. Fold 0, the first group of participants, is shown as a simple example of the five groups. Its errors look lower than the reported average because the other four folds had higher errors, which pulled the average up.</figcaption>
+    </figure>
+    <p>For the test results, this data has a baseline accuracy of 0.875, so guessing normal oxygen for every single night would give an accuracy of 87.5%. The model's accuracy was 0.649, and its balanced accuracy was 0.650. It caught 139 of 213 low-oxygen nights while raising 523 false alarms, giving it an overall precision of 0.21.</p>
+    <figure class="figure">
+      <img src="images/gradientboosting/gradientboosting_confusion_matrix.png" alt="Confusion matrix for gradient boosting on the testing set: 964, 523, 74, 139" style="width:100%; max-width:560px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>The confusion matrix for the final model (max depth of 2, 100 trees, and a learning rate of 0.01) shows that the model correctly predicted 964 normal-oxygen nights and 139 low-oxygen nights, while raising 523 false alarms and missing 74 low-oxygen nights (false negatives). As a result, the model received an accuracy of 0.649, an F1 score of 0.318, and a recall of 0.653, meaning it caught 65.3% of all the low-oxygen nights that existed. It achieved a balanced accuracy of 0.65 and a precision of 0.21. Overall, the model did better than predicting normal oxygen for every observation by catching 65% of the low-oxygen nights. However, it still leaves a lot to be desired, with 74 false negatives and 523 false alarms.</figcaption>
+    </figure>
+    <p>Compared with AdaBoost, it caught 30 fewer nights and raised about 130 fewer false alarms.</p>
+    <figure class="figure">
+      <img src="images/gradientboosting/gradient_boosting_feature_importance.png" alt="Gradient boosting feature importance, led by minimum heart rate, vigorous-intensity duration, and resting heart rate" style="width:100%; max-width:640px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>This figure shows that the top three important features are minimum heart rate in beats per minute, vigorous-intensity duration in milliseconds, and resting heart rate in beats per minute, with a shared importance of 0.854, with minimum heart rate making up close to half of the overall importance (0.435). This means that how low an individual's heart rate got on a given night was a strong predictor of having a low-oxygen night.</figcaption>
+    </figure>
+  </div>
+  <div class="method-section">
+    <span class="tag">Conclusions</span>
+    <p>In conclusion, gradient boosting was effective in catching roughly 2 in 3 low-oxygen nights, and about 1 in 5 (20%) of its flags were correct. The trade-off against AdaBoost is that while it had fewer false alarms, it also missed 30 more nights. Since a missed night is the worse of the two mistakes, AdaBoost is clearly the better fit here. In terms of feature importance, the model used only 7 of the 21 total features. Minimum heart rate (43%), vigorous activity (22%), and resting heart rate (about 20%) did most of the predictive work. One limitation is that the validation folds varied quite a bit: fold 0 scored about 0.8, while the others scored 0.55 to 0.62. The takeaway is that some groups of people are much easier to predict than others.</p>
   </div>
 </div>
 
@@ -105,7 +139,7 @@
 
 <footer>
   Applied Machine Learning &mdash; Semester Project &nbsp;/&nbsp; Built and maintained across Modules 1&ndash;5<br>
-  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality.</span>
+  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality, and with editing the write-ups for grammar and clarity. All analysis and concepts written about were completed by Samuel Meaux.</span>
 </footer>
 
 <script>

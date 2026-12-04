@@ -127,9 +127,9 @@
       <figcaption>Sample of the standardized data used for clustering (first seven of the 18 features). The numbers in the left column are row positions.</figcaption>
     </figure>
     <div class="linkrow">
-      <a href="data/raw/cohort_joined.csv">Raw (joined) cohort data — link</a>
-      <a href="data/clean/cohort_cleaned.csv">Cleaned cohort data — link</a>
-      <a href="data/clean/clustering/scaled_data.csv">Standardized clustering data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/raw/cohort_joined.csv">Raw (joined) cohort data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/dataset_without_spo2_cleaned.csv">Cleaned cohort data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/clustering/scaled_data.csv">Standardized clustering data — link</a>
     </div>
   </div>
 
@@ -137,8 +137,8 @@
     <span class="tag">Code</span>
     <p>The clustering was carried out in Python, using pandas and NumPy for the data, scikit-learn for K-means, standardization, and silhouette scores, SciPy for the hierarchical clustering and the matching of groups between methods, and Matplotlib and seaborn for the plots.</p>
     <div class="linkrow">
-      <a href="scripts/cohort_clustering.ipynb">Clustering code (notebook) — link</a>
-      <a href="scripts/cohort_cleaning.py">Cleaning code — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/notebooks/cohort_clustering.ipynb">Clustering code (notebook) — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/cohort_cleaning.py">Cleaning code — link</a>
       <a href="https://github.com/meauxcodes/applied-ml-project" target="_blank">Full project repository — link</a>
     </div>
   </div>
@@ -160,11 +160,11 @@
     </figure>
     <figure class="figure">
       <img src="images/clustering/kmeans_k3.png" alt="Nights plotted on the first two principal components, colored by K-means cluster for K equals 3" style="width:100%; max-width:560px; display:block; margin:0 auto; border-radius:4px;">
-      <figcaption>K = 3: a third partition appears, nearly perpendicular to the first.</figcaption>
+      <figcaption>K = 3: a third partition appears, nearly perpendicular to the first. Because K-means must create three groups, it cut the single cloud into three roughly equal pieces, like slices of a pie. This shows the nights aren't different enough to form truly separate groups.</figcaption>
     </figure>
     <figure class="figure">
       <img src="images/clustering/kmeans_k4.png" alt="Nights plotted on the first two principal components, colored by K-means cluster for K equals 4" style="width:100%; max-width:560px; display:block; margin:0 auto; border-radius:4px;">
-      <figcaption>K = 4: a fourth cluster appears to sit on top of the other three, likely because 18 dimensions are flattened onto two.</figcaption>
+      <figcaption>K = 4: a fourth cluster appears to sit on top of the other three. This is likely because 18 dimensions are flattened onto two, and in the full 18-dimensional space, that fourth group may actually be distinct.</figcaption>
     </figure>
     <figure class="figure">
       <img src="images/clustering/parallel_plots.png" alt="Parallel plot of the two K-means cluster centers across the 18 standardized features" style="width:100%; display:block; border-radius:4px;">
@@ -206,7 +206,7 @@
 
 <footer>
   Applied Machine Learning &mdash; Semester Project &nbsp;/&nbsp; Built and maintained across Modules 1&ndash;5<br>
-  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality.</span>
+  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality, and with editing the write-ups for grammar and clarity. All analysis and concepts written about were completed by Samuel Meaux.</span>
 </footer>
 
 <script>

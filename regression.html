@@ -121,7 +121,7 @@
       <img src="images/regression/hrv_ratio_regression.png" alt="Sample rows of the labeled regression dataset with the hrv_ratio target and low_recovery label" style="width:100%; display:block; border-radius:4px;">
       <figcaption>This sample of the labeled data has been transposed for visibility and limited to the first eight nights, all from participant P1. The HRV ratio feature was created to label each night as low or normal recovery relative to that individual’s own average HRV. Nights with an HRV ratio at or below 80% were labeled low recovery (as in column "0"), and nights above 80% were labeled normal recovery.</figcaption>
     </figure>
-    <p>As with the Naive Bayes models, the data was split by participant so that nobody appeared in both sets. Since each person has a unique "signature" in their individual metrics, it was important to keep each participant's nights together. If a person's nights were in both sets, the model could get insight into the test's answer key. Using StratifiedGroupKFold, the participants were separated into groups close to an 80/20 split, while keeping the share of low-recovery nights about the same in both sets. A random state of 42 was used so that the split was reproducible and stayed the same every time it was run. The training set contains 15,003 nights from 79 people, and the testing set contains 3,725 nights from 19 people, with about 10% of nights labeled low recovery in each. Since linear regression aims to predict a single number rather than a class, the split was balanced using the "low_recovery" label, so the linear model was trained and evaluated on the same participant groups as the logistic model.</p>
+    <p>As with the Naive Bayes models, the data was split by participant so that nobody appeared in both sets. Since each person has a unique "signature" in their individual metrics, it was important to keep each participant's nights together. If a person's nights were in both sets, the model could get insight into the test's answer key. Using StratifiedGroupKFold, the participants were separated into groups close to an 80/20 split, while keeping the share of low-recovery nights about the same in both sets. A random state of 42 was used so that the split was reproducible and stayed the same every time it was run. The training set contains 15,003 nights from 79 people, and the testing set contains 3,725 nights from 19 people, with about 10% of nights labeled low recovery in each. Since linear regression aims to predict a single number rather than a class, the split was balanced using the "low_recovery" label, so the linear model was trained and evaluated on the same participant groups as the logistic model. In this implementation of regression, no settings were tuned, so no validation set or cross-validation was needed, and the test set was only seen and used once, for the final results.</p>
     <div class="figure-grid">
     <figure class="figure">
       <img src="images/naivebayes/nb_training_data.png" alt="Sample rows of the training set" style="width:100%; display:block; border-radius:4px;">
@@ -143,8 +143,9 @@
       <figcaption>This image is a capture of the first 8 observations from the linear regression testing data set. From this, it is clear to see that every feature is a numerical column. Unlike Naive Bayes, however, this dataset uses hrv_ratio as its prediction target. This data subset contains 3,725 observations across 19 people. None of these 19 people appear in the training set.</figcaption>
     </figure>
     </div>
-    <!-- Links and images placed by Claude Nov 17 (layout only). Captions are yours to write. -->
     <div class="linkrow">
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/raw/cohort_joined.csv" target="_blank">Raw (joined) cohort data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/dataset_without_spo2_cleaned.csv" target="_blank">Cleaned cohort data — link</a>
       <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/regression/regression_labeled.csv" target="_blank">Labeled data (regression_labeled.csv) — link</a>
       <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/regression/linear_regression_train.csv" target="_blank">Linear training set (linear_regression_train.csv) — link</a>
       <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/regression/linear_regression_test.csv" target="_blank">Linear testing set (linear_regression_test.csv) — link</a>
@@ -188,7 +189,7 @@
 
 <footer>
   Applied Machine Learning &mdash; Semester Project &nbsp;/&nbsp; Built and maintained across Modules 1&ndash;5<br>
-  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality.</span>
+  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality, and with editing the write-ups for grammar and clarity. All analysis and concepts written about were completed by Samuel Meaux.</span>
 </footer>
 
 <script>

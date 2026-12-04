@@ -123,7 +123,7 @@
 
   <h3>Stacking</h3>
   <p>A stacking script was developed to sift through each folder in a loop. The first task was to identify which data types were necessary. Using the single participant's Garmin data as the reference, each folder in the larger dataset was reviewed and compared to determine the exact folders, or "wanted data types," needed to mirror the same metrics. Those eight data types were put into a list, and an empty "tables" dictionary was created with one entry for each. A loop then ran through the entire nested folder system and kept moving downward for as long as it found folders. When it reached a CSV file belonging to a wanted data type, that file was read into a dataframe, tagged with the participant's ID and cohort, and appended to the list for that data type. Files that were not CSVs were skipped, and CSVs that contained no data were skipped and counted as "dropped." In total, 207,324 files were read and 26 were dropped. At the end, the data was concatenated and eight distinct CSVs were generated, one for each data type, each containing every participant and every day.</p>
-  <p>Pulse-ox data was left out at this stage. Fewer than half of nights had it, probably because Garmin requires the feature to be enabled manually. Keeping it would have meant removing more than half of the dataset. The intent is to revisit this metric as a separate dataset, as those values could offer valuable insight.</p>
+  <p>Pulse-ox data was removed during cleaning. Fewer than half of nights had it, probably because Garmin requires the feature to be enabled manually. Keeping it would have meant removing more than half of the dataset. The intent is to revisit this metric as a separate dataset, as those values could offer valuable insight.</p>
 
   <h3>Nightly breathing values</h3>
   <p>Sleep respiration was handled separately because it is recorded once per minute of sleep rather than once per night. The sleep respiration file held 10,348,537 readings. Observations with a reading of zero (22,970) were removed from the dataset due to no measurements being taken. Duplicate readings were also removed. The final amount of readings came to 8,571,564. The remaining data was grouped both by participant and by night. Each night was summarized by average, standard deviation, minimums and maximums of breaths per minute. This was effective in reducing the minute-by-minute data points into rows by nightly observations instead. The final number of nights came out to 19,449 which were then joined into the rest of the larger cohort dataset.</p>
@@ -132,7 +132,7 @@
   <p>Once those eight CSVs were established, a joining script was developed. After looking further at the stacked files, it was determined that only a subset contained what the project was looking for. Four were used: sleep summary, HRV summary, daily summary, and sleep respiration. The other four were sleep stage, stress, all-day respiration, and user metrics. Sleep stage and stress repeated information already found in the summaries, and all-day respiration and user metrics fell outside the project's focus on sleep. Most of the unused data was also recorded reading by reading, which is not ideal for the methods used in this analysis. The one exception was sleep respiration, which is recorded the same way. Those readings were converted to nightly values and added to the larger dataset.</p>
   <p>Once each CSV was read in, the script kept only the needed columns from each and removed duplicate days. One of the eight cohorts consisted entirely of people already enrolled in another cohort, so removing its duplicates left 98 unique participants across seven cohort labels.</p>
   <p>The eight daytime columns, covering stress and activity, were then moved by one day. This was done because of how Garmin labels data and because of the goals of this project. Garmin labels overnight metrics such as sleep stages with the date the individual woke up, and labels metrics such as steps, stress, and physical activity with the day on which they occurred. So within a single date, all of the physical activity comes after the sleep. Because this project looks at how different aspects of daily life relate to the following night's sleep, those columns were moved forward one date, so each row now holds a night together with the day that led into it.</p>
-  <p>Everything was then merged into one table by participant ID and date. The breathing values were matched to each night using Garmin's sleep summary ID, a unique tracking value for each sleep session, which ensures every metric is attributed to the correct session. The ID was dropped after the merge. Cohorts were relabeled with a consistent naming convention for readability purposes. Participant IDs were also relabeled for de-identification purposes. While the LabFront participant IDs are already somewhat de-identified, they are real IDs for real people, assigned by a real company. To prevent connecting the data back to real people, a de-identification script was run to replace them with generic identifiers (P1, P2, etc.). The true raw data was downloaded and saved to an external hard drive for two reasons: the dataset was too large to be stored within the project itself, and it keeps any personally identifiable data out of GitHub. P-codes were assigned after the data was sorted by participant ID, and those identifiers remain with the data throughout the project. This makes it possible to analyze the data both between individuals (interpersonally) and within individuals (intrapersonally). The final table before cleaning has 18,978 rows and 25 columns.</p>
+  <p>Everything was then merged into one table by participant ID and date. The breathing values were matched to each night using Garmin's sleep summary ID, a unique tracking value for each sleep session, which ensures every metric is attributed to the correct session. The ID was dropped after the merge. Cohorts were relabeled with a consistent naming convention for readability purposes. Participant IDs were also relabeled for de-identification purposes. While the LabFront participant IDs are already somewhat de-identified, they are real IDs for real people, assigned by a real company. To prevent connecting the data back to real people, a de-identification script was run to replace them with generic identifiers (P1, P2, etc.). The true raw data was downloaded and saved to an external hard drive for two reasons: the dataset was too large to be stored within the project itself, and it keeps any personally identifiable data out of GitHub. P-codes were assigned after the data was sorted by participant ID, and those identifiers remain with the data throughout the project. This makes it possible to analyze the data both between individuals (interpersonally) and within individuals (intrapersonally). The final table before cleaning has 18,978 rows and 29 columns.</p>
   <p>In the personal Garmin file, each date's activity and the sleep that ended that morning sit on the same row, so the data is shifted forward by one day in the plotting code before activity is compared with the following night's sleep.</p>
 
   <h3>Cleaning</h3>
@@ -174,19 +174,22 @@
 
   <h3>Cohort sources</h3>
   <div class="linkrow">
-    <a href="data/raw/cohort_joined.csv">Raw (joined) cohort data — link</a>
-    <a href="data/clean/cohort_cleaned.csv">Cleaned cohort data — link</a>
-    <a href="data/clean/cohort_data_dictionary.csv">Data dictionary — link</a>
-    <a href="scripts/cohort_stacking.py">Stacking code — link</a>
-    <a href="scripts/cohort_respiration.py">Respiration code — link</a>
-    <a href="scripts/cohort_joining.py">Joining code — link</a>
-    <a href="scripts/cohort_cleaning.py">Cleaning code — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/raw/cohort_joined.csv">Raw (joined) cohort data — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/dataset_without_spo2_cleaned.csv">Cleaned cohort data — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/cohort_data_dictionary.csv">Data dictionary — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/cohort_stacking.py">Stacking code — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/cohort_respiration.py">Respiration code — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/cohort_joining.py">Joining code — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/cohort_cleaning.py">Cleaning code — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/deidentify.py">De-identification code — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/labelling.py">Labeling code — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/pulse_ox/pulse_ox_nightly_values.py">Pulse-ox nightly values code — link</a>
     <a href="https://github.com/meauxcodes/applied-ml-project" target="_blank">Full project repository — link</a>
   </div>
 
   <h2>Personal Garmin Data</h2>
   <h2>Data Collection</h2>
-  <p>Each day, personal wearable health data is downloaded using the Garmin Connect API through <code>cyberjunky/python-garminconnect</code>. This API is a community-maintained Python client and is worth noting that this is not Garmin's official developer API. It authenticates using Garmin Connect login credentials, which are stored in a <code>.env</code> file and excluded from version control via <code>.gitignore</code>. After logging in, session tokens get cached locally so the script doesn't have to log in fresh every run.</p>
+  <p>Each day, personal wearable health data is downloaded using the Garmin Connect API through <code>cyberjunky/python-garminconnect</code>. This API is a community-maintained Python client, and it is worth noting that this is not Garmin's official developer API. It authenticates using Garmin Connect login credentials, which are stored in a <code>.env</code> file and excluded from version control via <code>.gitignore</code>. After logging in, session tokens get cached locally so the script doesn't have to log in fresh every run.</p>
   <p>The code builds a list of each date that has occurred since data collection started on September 4, 2026. Loops are then made through that list of dates, making API calls for each day and metric and saved to variables for simpler indexing. Right now, that's 40+ metrics per day. Examples of some of the key metrics are sleep stage breakdowns, heart rate variability, respiration rate, and blood oxygen saturation. Each API call has a two-second delay built in to avoid rate limiting, so the servers don't get hit with a ton of requests at once.</p>
   <p>Each day's data comes back as a dictionary, so results get stored in a variable first and parsed from there rather than making repeat calls for the same day. Everything gets mapped into a day-by-day dictionary, then written out to CSV in the raw data folder.</p>
   <p>Before pulling new data, the script checks whether the CSV already exists. If the CSV exists, it calculates which days are already saved and only pulls what is missing. In addition, it also pulls the two most recent days already in the file. This is necessary because if the data for "today" gets pulled in the morning, the day is then marked as complete in the CSV even though the rest of the day's readings haven't happened yet. Repulling the data from the last two days ensures there are no gaps in the data. This new data is written to a new data frame and then the two data frames are concatenated. From there, a new CSV is formed and overwrites the old one. This process provides the new updated dataset.</p>
@@ -194,9 +197,9 @@
 
   <h2>Sources</h2>
   <div class="linkrow">
-    <a href="data/raw/sam_garmin_data.csv">Raw data — link</a>
-    <a href="data/clean/cleaned_garmin_data.csv">Cleaned data — link</a>
-    <a href="scripts/garmin_pull.py">Collection code — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/raw/sam_garmin_data.csv">Raw data — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/cleaned_garmin_data.csv">Cleaned data — link</a>
+    <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/garmin_pull.py">Collection code — link</a>
     <a href="https://github.com/meauxcodes/applied-ml-project" target="_blank">Full project repository — link</a>
   </div>
 
@@ -206,6 +209,8 @@
   </div>
   <p>This project uses <code>cyberjunky/python-garminconnect</code>, a community-maintained Python client for Garmin Connect, rather than Garmin's official developer API. After authenticating with Garmin Connect credentials, individual metrics are pulled with one method call per metric, per day. For example, sleep data for a given day is retrieved with:</p>
   <pre><code>sleep = client.get_sleep_data(day)</code></pre>
+  <pre><code>GET https://connectapi.garmin.com/wellness-service/wellness/dailySleepData/{displayName}?date=2026-09-04</code></pre>
+  <p>The URL is where the computer points to access the data. The <code>get_sleep_data</code> function customizes the URL for the specific data needed and sends it as a GET request. Garmin processes that request and sends back the data as JSON.</p>
   <p>This call returns a nested dictionary containing sleep stage durations, sleep score breakdowns, overnight HRV, and related sleep metrics for that date, which are then parsed out into individual fields.</p>
 
   <h2>Raw vs. Cleaned</h2>
@@ -216,7 +221,7 @@
 </figure>
     <figure class="figure">
   <img src="images/dataprep/cleaned-data-sample.png" alt="Sample of cleaned Garmin data with no missing values" style="width:100%; display:block; border-radius:4px;">
-  <figcaption>Cleaned data: SpO2 columns were removed and HRV weekly avg was backfilled; no remaining missing values.</figcaption>
+  <figcaption>Cleaned data: SpO2 columns were removed, and the HRV weekly average was backfilled. No missing values remain.</figcaption>
 </figure>
   </div>
 
@@ -239,7 +244,7 @@
       <div class="personal-col"><p class="col-label">Personal data (N-of-1)</p>
 <figure class="figure">
   <img src="images/dataprep/sleep_score_distribution.png" alt="Histogram of overall sleep score" style="width:100%; display:block; border-radius:4px;">
-  <figcaption>Sleep scores are left skewed. Most nights land between a 70 and a 90 overall sleep score. A smaller cluster of lower sleep quality nights pull the low end of the distribution to the left.</figcaption>
+  <figcaption>Sleep scores are left skewed. Most nights land between a 70 and a 90 overall sleep score. A smaller cluster of lower sleep quality nights pulls the low end of the distribution to the left.</figcaption>
 </figure>
       </div>
       <div class="cohort-col"><p class="col-label">Cohort (98 participants)</p>
@@ -267,7 +272,7 @@
       <div class="personal-col"><p class="col-label">Personal data (N-of-1)</p>
 <figure class="figure">
   <img src="images/dataprep/correlation_heatmap.png" alt="Correlation heatmap of twelve key recovery and activity metrics" style="width:100%; display:block; border-radius:4px;">
-  <figcaption>The metric that correlates most strongly with overall sleep score is "sleep total seconds." Although, the highest correlation from any individual sleep stage is "REM sleep seconds." Also worth noting, at this stage in data collection, a counterintuitive trend has emerged: on days with an increased drainage of "body battery," that following night's "overall sleep score" and "REM sleep seconds" both tend to decrease.</figcaption>
+  <figcaption>The metric that correlates most strongly with overall sleep score is "sleep total seconds." However, the highest correlation from any individual sleep stage is "REM sleep seconds." Also worth noting, at this stage in data collection, a counterintuitive trend has emerged: on days with an increased drainage of "body battery," that following night's "overall sleep score" and "REM sleep seconds" both tend to decrease.</figcaption>
 </figure>
       </div>
       <div class="cohort-col"><p class="col-label">Cohort (98 participants)</p>
@@ -309,7 +314,7 @@
       <div class="personal-col"><p class="col-label">Personal data (N-of-1)</p>
 <figure class="figure">
   <img src="images/dataprep/total_steps_vs_next_night_sleep_score_scatter.png" alt="Scatter plot of total steps versus next night's sleep score" style="width:100%; display:block; border-radius:4px;">
-  <figcaption>A majority of the nights with higher sleep scores are clustered under 10,000 steps. Though there are several points that fall outside of that cluster and therefore no real trend can be inferred.</figcaption>
+  <figcaption>A majority of the nights with higher sleep scores are clustered under 10,000 steps. However, there are several points that fall outside of that cluster, and therefore no real trend can be inferred.</figcaption>
 </figure>
       </div>
       <div class="cohort-col"><p class="col-label">Cohort (98 participants)</p>
@@ -373,7 +378,7 @@
 
 <footer>
   Applied Machine Learning &mdash; Semester Project &nbsp;/&nbsp; Built and maintained across Modules 1&ndash;5<br>
-  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality.</span>
+  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality, and with editing the write-ups for grammar and clarity. All analysis and concepts written about were completed by Samuel Meaux.</span>
 </footer>
 
 <script>

@@ -129,6 +129,8 @@
     <p>Decision trees are not affected by correlation or scaling. Since each question is asked within its own feature, scaling wouldn't change the outcome of the question, only how the question is asked. Secondly, where Naive Bayes double counted correlated columns as further evidence toward a classification, in a decision tree, columns are evaluated one at a time at each split, so if two columns carry the same information, the tree simply uses one and the other goes mostly unused.</p>
     <p>Plots of the trees were made after all three trees were calculated and run. This turned out to be a bit of an efficiency mistake. After looking at the plots, it was clear that the root of the tree was splitting based on basal metabolic rate (BMR). This variable is unique to an individual and rarely changes. Essentially, the tree was splitting the data primarily on a person's unique signature, which said nothing about the night itself. After this oversight was realized, the decision was made to remove BMR completely from the training and testing data sets. The original data and trees were kept as a teaching point instead of going back and removing BMR at the beginning. This allows any future observers to understand the complete thought process behind the decisions that were made. After BMR was removed, the tree began primarily splitting on minimum heart rate instead.</p>
     <div class="linkrow">
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/raw/cohort_joined.csv" target="_blank">Raw (joined) cohort data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/dataset_with_spo2_cleaned.csv" target="_blank">Cleaned blood oxygen data — link</a>
       <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/decisiontree/dt_labeled.csv" target="_blank">Labeled data (dt_labeled.csv) — link</a>
       <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/decisiontree/dt_train.csv" target="_blank">Training set (dt_train.csv) — link</a>
       <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/decisiontree/dt_test.csv" target="_blank">Testing set (dt_test.csv) — link</a>
@@ -201,7 +203,7 @@
 
 <footer>
   Applied Machine Learning &mdash; Semester Project &nbsp;/&nbsp; Built and maintained across Modules 1&ndash;5<br>
-  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality.</span>
+  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality, and with editing the write-ups for grammar and clarity. All analysis and concepts written about were completed by Samuel Meaux.</span>
 </footer>
 
 <script>

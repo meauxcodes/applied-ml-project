@@ -54,50 +54,110 @@
 <main class="shell">
 
 <div class="prose">
-  <div class="tk">
-  <span class="tk-label">To fill in — Module 5</span>
-  <ul>
-<li>This tab is not covered until Module 5. Leave as a stub until then.</li>
-  </ul>
-</div>
 
   <div class="method-section">
     <span class="tag">Overview</span>
-    <p>Short, non-technical-adjacent explanation of XGBoost: how it works conceptually, and what it will be used for with respect to the topic and data.</p>
+    <p>XGBoost builds on the fundamental principles of gradient boosting but differs in that it penalizes trees for having more splits. This matters because simpler trees make it harder for a model to overfit the data, so the penalty pushes the model toward building simpler trees. XGBoost also penalizes large leaf scores to keep trees from overcorrecting. A leaf score is the size of the correction that leaf applies, and larger corrections are penalized to encourage smaller, more careful steps.</p>
+    <p>Early stopping is built into XGBoost. Unlike gradient boosting, where different numbers of trees were tested and evaluated with five-fold cross-validation to find the best one, the model keeps adding trees and checks the validation score after each one. If 50 more trees bring no improvement, it goes back to the best tree count, which here was 24.</p>
+    <p>Like gradient boosting, XGBoost runs only on numerical values by default. As on the gradient boosting tab, no one-hot encoding was needed, because there were no categorical values left after preprocessing. The categorical columns that did exist, participant ID, calendar date, and cohort, were dropped because they provided no predictive value to the model.</p>
     <figure class="figure">
-  <div class="ph">[ image placeholder ]</div>
-  <figcaption>Diagram or illustration supporting the XGBoost overview.</figcaption>
-</figure>
+      <img src="images/xgboost/xgb_structure_score.png" alt="Four step-function fits to the same data: the raw points, too many splits, a wrong split point, and a good balance of fit and simplicity" style="width:100%; max-width:640px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>This figure is a visual representation of how XGBoost approaches trying to fit a set of data points, given in the top left. The top right depiction shows how an overly complex model tries to take little steps to correct and move back toward the individual points. However, XGBoost focuses on penalizing those splits to find the simplest model that optimizes the fit of the line. So whereas the bottom left splits at the wrong point and doesn't accurately represent the data points, the bottom right model correctly splits at the proper time value to accurately represent the data in a simple fashion. <span style="opacity:.75">Source: xgboost developers, &quot;Introduction to Boosted Trees,&quot; <a href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html" target="_blank">XGBoost documentation</a> (Apache-2.0).</span></figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="images/xgboost/xgboost_two_trees.png" alt="Two trees, one splitting on age under 20 and one on daily computer use, whose leaf scores add up to each person's final prediction" style="width:100%; max-width:640px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>This figure is a representation of two trees in an ensemble in which the prediction scores are added together to give a final value. For example, running the boy through tree 1 gives him a score of 2 because he is younger than 20, and tree 2 gives a value of 0.9 because he uses the computer daily, so when those two values are added up, the boy's score is 2.9. For the older gentleman, tree 1 gives him a score of −1 because he is not younger than 20, and tree 2 gives him a score of −0.9 because he does not use the computer daily, so the older gentleman's score is −1.9. <span style="opacity:.75">Source: xgboost developers, &quot;Introduction to Boosted Trees,&quot; <a href="https://xgboost.readthedocs.io/en/stable/tutorials/model.html" target="_blank">XGBoost documentation</a> (Apache-2.0).</span></figcaption>
+    </figure>
   </div>
 
   <div class="method-section">
     <span class="tag">Data</span>
-    <p>Small image of the prepared dataset(s) used specifically for XGBoost, plus links to both the raw and cleaned data.</p>
-    <div class="linkrow">
-      <a href="#">Raw data — link</a>
-      <a href="#">Cleaned data — link</a>
-    </div>
+    <p>Because XGBoost is built from decision trees and predicts the same target (low-oxygen nights), the same dataset and participant split from the Decision Trees page were used: 8,729 nights from 47 participants. Just like on the Decision Trees page, a night is labeled low oxygen when its SpO2 falls one standard deviation or more below the group average (z ≤ −1). The training set contains 7,029 nights from 35 people (15.7% low oxygen). The testing set contains 1,700 nights from 12 people (12.5% low oxygen). No person appears in both sets, because every person has a unique signature in their individual metrics. By having a person's nights in both, the model could get insight into the test's answer key. Using StratifiedGroupKFold, the participants were separated into groupings close to an 80/20 split. BMR was again removed because it is unique to each person and says nothing about the night itself. The validation group, about a fifth of the 35 training participants, was split off from the training data. Its log loss was checked each time a new tree was added, and once that score didn't improve for 50 consecutive trees, the number of trees with the best score was kept.</p>
     <figure class="figure">
-  <div class="ph">[ image placeholder ]</div>
-  <figcaption>Prepared data sample used for XGBoost.</figcaption>
-</figure>
+      <img src="images/dectrees/dt_labeled_data.png" alt="Sample rows of the labeled dataset with the low_oxygen label column" style="width:100%; display:block; border-radius:4px;">
+      <figcaption>This is a sample of the labeled data which has been transposed for visibility purposes and limited to the first eight observations, all from participant P2. The "low_oxygen" field at the bottom is the label for this dataset that the model aims to learn how to predict. Durations are in milliseconds.</figcaption>
+    </figure>
+    <div class="figure-grid">
+    <figure class="figure">
+      <img src="images/dectrees/dt_training_data.png" alt="Sample rows of the training set" style="width:100%; display:block; border-radius:4px;">
+      <figcaption>This is a sample of the training data, which has been transposed for visibility purposes and limited to the first eight observations. This data subset contains 7,029 observations across 35 people. The identifiers and BMR were removed, leaving 21 features plus "low_oxygen."</figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="images/dectrees/dt_testing_data.png" alt="Sample rows of the testing set" style="width:100%; display:block; border-radius:4px;">
+      <figcaption>This is a sample of the testing data, which has been transposed for visibility purposes and limited to the first eight observations. This data subset contains 1,700 observations across 12 people with 21 features plus "low_oxygen." None of these 12 people appear in the training set.</figcaption>
+    </figure>
+    </div>
+    <p>One-hot encoding was not necessary because each feature that the model used was already a numeric value. In preprocessing, all of the text-based columns, like &quot;cohort,&quot; were removed.</p>
+    <figure class="figure">
+      <img src="images/adaboost/adaboost_dtypes.png" alt="Data types of every feature in the training set, all float64 or int64" style="width:100%; max-width:480px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>Here it can be seen that every feature in the dataset is either a float64 or an int64. This means there are no categorical columns, and therefore one-hot encoding is not necessary.</figcaption>
+    </figure>
+    <div class="linkrow">
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/raw/cohort_joined.csv" target="_blank">Raw (joined) cohort data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/dataset_with_spo2_cleaned.csv" target="_blank">Cleaned blood oxygen data — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/decisiontree/dt_labeled.csv" target="_blank">Labeled data (dt_labeled.csv) — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/decisiontree/dt_train.csv" target="_blank">Training set (dt_train.csv) — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/data/clean/decisiontree/dt_test.csv" target="_blank">Testing set (dt_test.csv) — link</a>
+    </div>
   </div>
 
   <div class="method-section">
     <span class="tag">Code</span>
-    <p>Language and core packages used — link to the code itself. Do not paste code directly onto the page.</p>
+    <p>The code for this section was written in Python using pandas, NumPy, matplotlib, and scikit-learn (sklearn). Pandas and NumPy were used primarily for dataframe management, matplotlib was used for plotting figures, and sklearn was used for the participant-level validation split, balanced sample weights, and metric reporting. Additionally, for this model, the xgboost library provided the XGBClassifier class, which was the backbone of this model.</p>
     <div class="linkrow">
-      <a href="#">XGBoost code — link</a>
+      <a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/notebooks/xgboost.ipynb" target="_blank">XGBoost code (xgboost.ipynb) — link</a>
     </div>
   </div>
 
   <div class="method-section">
     <span class="tag">Results</span>
-    <p>Discussion, description, and visualization of results, parameter choices, and what the results mean with respect to the topic.</p>
+    <p>XGBoost was run with four learning rates and four depths. Depths of 2, 3, 4, and 6 and learning rates of 0.01, 0.05, 0.1, and 0.3 were all tested, for a total of 16 models. For every learning rate except 0.3, a depth of 2 had the same high balanced accuracy of about 0.78, so a depth of 2 was chosen for the final model. As depth increased, overall accuracy went up, but balanced accuracy dropped from 0.78 to as low as 0.55, which is evidence of overfitting. Deeper trees called more nights normal, so their accuracy approached the 87.5% baseline that calling every night normal would give in this imbalanced data. Since the balanced accuracy scores for the top three learning rates were practically identical, the simplest model was chosen: a learning rate of 0.1 with 24 trees.</p>
     <figure class="figure">
-  <div class="ph">[ image placeholder ]</div>
-  <figcaption>Primary results visualization for XGBoost.</figcaption>
-</figure>
+      <img src="images/xgboost/validation_accuracy_by_depth_and_learning_rate.png" alt="Validation balanced accuracy by tree depth, one line per learning rate" style="width:100%; max-width:640px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>This figure depicts the validation balanced accuracy and how it performed at different max depths and learning rates. It is clear that the 0.3 learning rate performed extremely poorly from the beginning. However, all four models got worse from left to right, with learning rates 0.01, 0.05, and 0.1 all peaking at the first max depth of 2 at about 0.78 and decreasing steadily as depth was added. At a max depth of 3, learning rates 0.01, 0.05, and 0.1 were still tightly grouped. However, at a max depth of 4, the 0.1 learning rate shoots down close to the 0.3 learning rate, while the 0.01 and 0.05 learning rates stay roughly together. By a max depth of 6, all four learning rates have plunged to around the 0.53 to 0.6 validation balanced accuracy range.</figcaption>
+    </figure>
+    <p>For XGBoost, the accuracy of this approach turned out to be 0.665, with a balanced accuracy of 0.635. It caught 127 of 213 low-oxygen nights while missing 86 low-oxygen nights in total. In the process, it raised 484 false alarms, for a calculated precision of 0.208. This was 12 fewer low-oxygen nights caught than the gradient boosting approach and 42 fewer than AdaBoost, making it the worst of the three boosting methods at catching low-oxygen nights. However, it raised the fewest false alarms, so there is a bit of a tradeoff there depending on the goals of the model. In this case, raising the fewest false alarms was not the goal, but catching the most low-oxygen nights was. Therefore, it is the worst of the three in that respect.</p>
+    <figure class="figure">
+      <img src="images/xgboost/xgboost_confusion_matrix.png" alt="Confusion matrix for XGBoost on the testing set: 1,003, 484, 86, 127" style="width:100%; max-width:560px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>Given the validation results chart above, the final XGBoost model was set with parameters of max depth = 2 and number of trees = 24, with a learning rate of 0.1. Of all the normal-oxygen nights, the model correctly predicted 1,003. Of all the low-oxygen nights, the model correctly predicted 127, while raising 484 false alarms, calling those nights low oxygen when they were actually normal oxygen. On the flip side, the model flagged 86 low-oxygen nights as normal, which are the false negatives.</figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="images/xgboost/xgboost_feature_importance.png" alt="XGBoost feature importance, led by minimum heart rate, vigorous activity time, and resting heart rate" style="width:100%; max-width:640px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>When looking at the feature importances for XGBoost, it is interesting to notice that all three boosting models chose the same top three features (minimum heart rate in beats per minute, vigorous-intensity duration, and resting heart rate in beats per minute), though not necessarily in the same order. Minimum heart rate and resting heart rate are highly correlated and, throughout this project, have often switched places depending on the model's preferences. So the takeaway here is that they are likely interchangeable as predictive features.</figcaption>
+    </figure>
+  </div>
+
+  <div class="method-section">
+    <span class="tag">Conclusions</span>
+    <p>XGBoost and gradient boosting both ranked the same top three features as most important (minimum heart rate, vigorous activity, and resting heart rate). This suggests that those three features represent the signal for the low-oxygen label fairly well, at least for this dataset. However, it could also mean that both models share similar blind spots. In terms of performance, XGBoost ranked last of the three boosting methods, missing 12 more low-oxygen nights than gradient boosting and 42 more than AdaBoost. Since missing a low-oxygen night was determined to cost more than raising a false alarm, XGBoost pays a much heavier price than gradient boosting and AdaBoost for missing so many. One glaring number in the results is that validation balanced accuracy was 0.78, while test balanced accuracy was 0.635. This discrepancy is likely because the model was tuned on one fold, a single group of people, and tested on a completely different set. That suggests the people in the tuning fold were easier to predict, meaning they were more consistent with themselves from night to night.</p>
+  </div>
+
+  <div class="method-section">
+    <span class="tag">Model Comparison</span>
+    <p>Originally, Naive Bayes and logistic regression were trained using their own unique dataset setups and not on the decision tree data split. Those original numbers had come from different nights and different features, so it would not have been a fair comparison to measure them against the tree models. Instead, Naive Bayes and logistic regression were redone with the same training and test sets as the trees, with the same three features removed, so that all seven models were tested on the exact same data splits and the exact same nights.</p>
+    <div style="overflow-x:auto; margin:1rem 0;">
+    <table style="border-collapse:collapse; width:100%; max-width:720px; margin:0 auto;">
+      <thead>
+        <tr><th style="text-align:left; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.5);">Model</th><th style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.5);">Accuracy</th><th style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.5);">Balanced accuracy</th><th style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.5);">Caught (of 213)</th><th style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.5);">False alarms</th><th style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.5);">Precision</th></tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">AdaBoost</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.591</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.678</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">169</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">651</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.206</td></tr>
+        <tr><td style="padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">Decision tree (Tree 1, no BMR)</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.602</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.670</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">162</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">626</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.206</td></tr>
+        <tr><td style="padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">Gradient boosting</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.649</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.650</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">139</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">523</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.210</td></tr>
+        <tr><td style="padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">XGBoost</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.665</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.635</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">127</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">484</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.208</td></tr>
+        <tr><td style="padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">Logistic regression</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.727</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.560</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">72</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">323</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.182</td></tr>
+        <tr><td style="padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">Gaussian Naive Bayes</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.789</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.582</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">65</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">211</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.236</td></tr>
+        <tr><td style="padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">Multinomial Naive Bayes</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.821</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.537</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">34</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">126</td><td style="text-align:right; padding:6px 10px; border-bottom:1px solid rgba(128,128,128,0.25);">0.212</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <figure class="figure">
+      <img src="images/comparison/caught_by_model.png" alt="Bar chart of low-oxygen nights caught out of 213 by each of the seven models, led by AdaBoost at 169" style="width:100%; max-width:640px; margin:0 auto; display:block; border-radius:4px;">
+      <figcaption>Side by side, with the criterion of capturing the most low-oxygen nights, AdaBoost was the highest performer, closely followed by decision trees, with AdaBoost catching 169 out of 213 low-oxygen nights and decision trees catching only 7 fewer at 162. Both performed the best compared with the other models. Of the remaining boosting models, gradient boosting performed the best, followed closely by XGBoost. Logistic regression and the Naive Bayes models did not perform well, each with a recall of less than 50%.</figcaption>
+    </figure>
+    <p>AdaBoost performed best when judged by the number of low-oxygen nights caught out of 213. Precision, accuracy, and balanced accuracy varied between models, but it was determined early on that the cost of missing a low-oxygen night was much greater than the cost of a false alarm. As a result, recall, the number of nights caught, became the primary decision metric. The decision tree came close to AdaBoost's performance, catching only 7 fewer nights. The worst-performing models were both Naive Bayes models and logistic regression. Overall, boosting produced better models, and decision trees also performed solidly.</p>
+    <p>AdaBoost had the highest recall, but it also raised the most false alarms, at 651, so there is a trade-off. A model that predicts every night as normal gives high accuracy but no real value. The opposite, a model that raises an alarm for every night, catches everything but is just as useless. A balance has to be struck. Across all the models, about 1 in every 5 flagged nights was actually a low-oxygen night. Looking deeper, the models with the highest accuracy caught the fewest nights. Models that predicted normal more often scored higher accuracy but missed more low-oxygen nights. Calling every night normal scores 0.875 accuracy yet catches none.</p>
+    <p><a href="https://github.com/meauxcodes/applied-ml-project/blob/main/scripts/notebooks/model_comparison.ipynb" target="_blank">Model comparison code (model_comparison.ipynb) — link</a></p>
   </div>
 </div>
 
@@ -105,7 +165,7 @@
 
 <footer>
   Applied Machine Learning &mdash; Semester Project &nbsp;/&nbsp; Built and maintained across Modules 1&ndash;5<br>
-  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality.</span>
+  <span style="opacity:.75">Academic Integrity Disclaimer: AI tools were used to assist with website structure, layout, styling, and functionality, and with editing the write-ups for grammar and clarity. All analysis and concepts written about were completed by Samuel Meaux.</span>
 </footer>
 
 <script>
