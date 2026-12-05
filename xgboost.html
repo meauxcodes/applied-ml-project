@@ -134,7 +134,7 @@
 
   <div class="method-section">
     <span class="tag">Model Comparison</span>
-    <p>Originally, Naive Bayes and logistic regression were trained using their own unique dataset setups and not on the decision tree data split. Those original numbers had come from different nights and different features, so it would not have been a fair comparison to measure them against the tree models. Instead, Naive Bayes and logistic regression were redone with the same training and test sets as the trees, with the same three features removed, so that all seven models were tested on the exact same data splits and the exact same nights.</p>
+    <p>Originally, Naive Bayes and logistic regression were trained using their own unique dataset setups and not on the decision tree data split. Those original numbers had come from different nights and different features, so it would not have been a fair comparison to measure them against the tree models. Instead, Naive Bayes and logistic regression were redone with the same training and test sets as the trees, with the same three features removed (lightSleepDurationInMs, breathsPerMinute_max, and minHeartRateInBeatsPerMinute), so that all seven models were tested on the exact same data splits and the exact same nights.</p>
     <div style="overflow-x:auto; margin:1rem 0;">
     <table style="border-collapse:collapse; width:100%; max-width:720px; margin:0 auto;">
       <thead>
